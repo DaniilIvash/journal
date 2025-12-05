@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Список студентов</title>
+</head>
+<body>
+<h1>Список студентов</h1>
+
+<!-- Форма для добавления студента -->
+<form action="/students/add" method="post">
+    <input type="text" name="name" placeholder="Имя" required>
+    <input type="text" name="lastName" placeholder="Фамилия" required>
+    <input type="text" name="firstName" placeholder="Отчество" required>
+    <input type="text" name="middleName" placeholder="Дополнительное имя" required>
+    <button type="submit">Добавить студента</button>
+</form>
+
+<!-- Форма для поиска -->
+<form action="/students/search" method="get">
+    <input type="text" name="query" placeholder="Поиск..." required>
+    <button type="submit">Найти</button>
+</form>
+
+<!-- Форма для фильтрации -->
+<form action="/students/filter" method="get">
+    <input type="text" name="name" placeholder="Имя">
+    <input type="text" name="lastName" placeholder="Фамилия">
+    <input type="text" name="firstName" placeholder="Отчество">
+    <button type="submit">Фильтровать</button>
+</form>
+
+<h2>Все студенты:</h2>
+
+<!-- Форма для множественного удаления -->
+<form action="/students/deleteMultiple" method="post">
+    <ul>
+        <th:block th:each="student : ${students}">
+            <li>
+                <!-- Чекбокс для множественного удаления -->
+                <input type="checkbox" name="ids" th:value="${student.id}">
+
+                <!-- Отображение информации о студенте -->
+                <span th:text="${student.name} + ' ' + ${student.lastName} + ' ' + ${student.firstName} + ' ' + ${student.middleName}"></span>
+
+                <!-- Форма для обновления студента -->
+                <form action="/students/update" method="post" style="display:inline;">
+                    <input type="hidden" name="id" th:value="${student.id}"/>
+                    <input type="text" name="name" placeholder="Имя" required/>
+                    <input type="text" name="lastName" placeholder="Фамилия" required/>
+                    <input type="text" name="firstName" placeholder="Отчество" required/>
+                    <input type="text" name="middleName" placeholder="Дополнительное имя" required/>
+                    <button type="submit">Обновить</button>
+                </form>
+
+                <!-- Кнопки для логического и физического удаления -->
+                <form action="/students/softDelete" method="post" style="display:inline;">
+                    <input type="hidden" name="id" th:value="${student.id}"/>
+                    <button type="submit">Логическое удаление</button>
+                </form>
+                <form action="/students/hardDelete" method="post" style="display:inline;">
+                    <input type="hidden" name="id" th:value="${student.id}"/>
+                    <button type="submit">Физическое удаление</button>
+                </form>
+            </li>
+        </th:block>
+    </ul>
+    <button type="submit">Удалить выбранных</button>
+</form>
+
+<!-- Пагинация -->
+<div>
+    <a th:if="${currentPage != null and currentPage > 0}"
+       th:href="@{/students/page(page=${currentPage - 1})}">Предыдущая</a>
+    <span th:text="${currentPage != null ? currentPage + 1 : 1}"></span>
+    <span th:text="${currentPage != null ? currentPage : 0}"></span>
+    <a th:href="@{/students/page(page=${currentPage != null ? currentPage + 1 : 1})}">Следующая</a>
+</div>
+</body>
+</html>
